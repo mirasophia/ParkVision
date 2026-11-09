@@ -1,12 +1,27 @@
-from fastapi import FastAPI, HTTPException
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Depends
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from typing import Literal
 from pydantic import BaseModel
 
 from app.database import engine
+from app.auth import (
+    ensure_users_table,
+    get_current_user,
+    require_cv_api_key,
+    router as auth_router,
+)
 
-app = FastAPI(title="ParkVision API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    ensure_users_table()
+    yield
+
+
+app = FastAPI(title="ParkVision API", lifespan=lifespan)
+app.include_router(auth_router)
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -46,7 +61,7 @@ def system_check():
 
 
 @app.get("/api/parking-slots")
-def get_parking_slots():
+def get_parking_slots(current_user: dict = Depends(get_current_user)):
     query = text("""
         SELECT slot_id, slot_code, current_status AS status, updated_at
         FROM parking_slots
@@ -66,7 +81,7 @@ def get_parking_slots():
 
 
 @app.get("/api/parking-summary")
-def get_parking_summary():
+def get_parking_summary(current_user: dict = Depends(get_current_user)):
     query = text("""
         SELECT
             COUNT(*) AS total_slots,
@@ -100,7 +115,7 @@ def get_parking_summary():
 
 
 @app.get("/api/parking-slots/{slot_code}/history")
-def get_slot_history(slot_code: str):
+def get_slot_history(slot_code: str, current_user: dict = Depends(get_current_user)):
     query = text("""
         SELECT h.status, h.changed_at
         FROM slot_status_history AS h
@@ -144,7 +159,7 @@ def get_slot_history(slot_code: str):
 
 
 @app.get("/api/parking-slots/{slot_code}")
-def get_parking_slot(slot_code: str):
+def get_parking_slot(slot_code: str, current_user: dict = Depends(get_current_user)):
     query = text("""
         SELECT
             slot_id,
@@ -179,7 +194,10 @@ def get_parking_slot(slot_code: str):
         )
 
 @app.post("/api/parking-status-updates")
-def update_parking_status(payload: ParkingStatusUpdate):
+def update_parking_status(
+    payload: ParkingStatusUpdate,
+    _authorized_cv: None = Depends(require_cv_api_key),
+):
     changed_slots = []
     unchanged_slots = []
 
