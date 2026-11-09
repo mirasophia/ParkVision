@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi import Query
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from typing import Literal
@@ -10,6 +11,7 @@ from app.database import engine
 from app.auth import (
     ensure_users_table,
     get_current_user,
+    require_roles,
     require_cv_api_key,
     router as auth_router,
 )
@@ -111,6 +113,32 @@ def get_parking_summary(current_user: dict = Depends(get_current_user)):
         raise HTTPException(
             status_code=500,
             detail="Gagal menghitung ringkasan parkir."
+        )
+
+
+@app.get("/api/parking-activity")
+def get_recent_parking_activity(
+    limit: int = Query(default=6, ge=1, le=20),
+    current_user: dict = Depends(get_current_user),
+):
+    """Return recent slot status changes for the dashboard."""
+    query = text("""
+        SELECT s.slot_code, h.status, h.changed_at
+        FROM slot_status_history AS h
+        JOIN parking_slots AS s ON s.slot_id = h.slot_id
+        ORDER BY h.changed_at DESC, h.history_id DESC
+        LIMIT :limit
+    """)
+
+    try:
+        with engine.connect() as connection:
+            rows = connection.execute(query, {"limit": limit}).mappings().all()
+
+        return {"activities": [dict(row) for row in rows]}
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Gagal mengambil aktivitas parkir terbaru."
         )
 
 
@@ -310,4 +338,53 @@ def update_parking_status(
         raise HTTPException(
             status_code=500,
             detail="Gagal menyimpan pembaruan status parkir."
+        )
+
+
+@app.get("/api/admin/dashboard", tags=["Admin"])
+def get_admin_dashboard(current_admin: dict = Depends(require_roles("admin"))):
+    """Admin-only overview; students receive 403 and unauthenticated callers 401."""
+    query = text("""
+        SELECT
+            (SELECT COUNT(*) FROM users) AS total_users,
+            (SELECT COUNT(*) FROM users WHERE role = 'student') AS student_users,
+            (SELECT COUNT(*) FROM users WHERE role = 'admin') AS admin_users,
+            (SELECT COUNT(*) FROM parking_slots) AS total_slots,
+            (SELECT COUNT(*) FROM parking_slots
+                WHERE current_status = 'available') AS available_slots,
+            (SELECT COUNT(*) FROM parking_slots
+                WHERE current_status = 'occupied') AS occupied_slots,
+            (SELECT COUNT(*) FROM slot_status_history) AS history_records
+    """)
+
+    try:
+        with engine.connect() as connection:
+            summary = connection.execute(query).mappings().one()
+        return {
+            "admin": current_admin,
+            "summary": dict(summary),
+        }
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Gagal mengambil ringkasan Admin Dashboard."
+        )
+
+
+@app.get("/api/admin/users", tags=["Admin"])
+def get_admin_users(current_admin: dict = Depends(require_roles("admin"))):
+    """Return account metadata for the protected Admin Console."""
+    query = text("""
+        SELECT user_id, name, email, role, created_at, is_active
+        FROM users
+        ORDER BY created_at DESC, user_id DESC
+    """)
+    try:
+        with engine.connect() as connection:
+            users = connection.execute(query).mappings().all()
+        return {"users": [dict(user) for user in users]}
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Gagal mengambil daftar akun untuk Admin Console."
         )
