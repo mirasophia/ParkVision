@@ -206,7 +206,7 @@ export default function App() {
         return <About onNavigate={navigate} />;
       case 'admin-console':
         return session.user.role === 'Admin'
-          ? <AdminConsole slots={slots} summary={summary} activity={activity} onNavigate={navigate} onNotify={showToast} />
+          ? <AdminConsole onNavigate={navigate} />
           : <Dashboard summary={summary} slots={slots} activity={activity} statistics={statistics} user={session.user} onNavigate={navigate} onSelectSlot={selectSlot} onRefresh={loadData} loading={loading} isDemo={usesMockData} />;
       case 'dashboard':
       default:

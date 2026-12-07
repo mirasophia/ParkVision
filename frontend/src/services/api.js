@@ -180,6 +180,14 @@ function normalizePopularTimes(payload = {}) {
   };
 }
 
+export function getAdminDashboard() {
+  return request('/api/admin/dashboard');
+}
+
+export function getAdminUsers() {
+  return request('/api/admin/users');
+}
+
 export async function getParkingSummary() {
   const payload = await request('/api/parking-summary');
   return normalizeSummary(payload);
@@ -265,7 +273,7 @@ export async function getUserProfile() {
   };
 }
 
-export async function getRecentActivity() {
+export async function getRecentActivity({ allowEmptyOnError = true } = {}) {
   try {
     const payload = await request('/api/parking-activity');
 
@@ -303,7 +311,8 @@ export async function getRecentActivity() {
         time: item.time_label ?? item.time ?? timestamp,
       };
     });
-  } catch {
+  } catch (error) {
+    if (!allowEmptyOnError) throw error;
     // Aktivitas kosong jika endpoint backend gagal.
     return [];
   }

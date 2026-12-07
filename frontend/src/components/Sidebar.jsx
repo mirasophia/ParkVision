@@ -68,10 +68,6 @@ export default function Sidebar({ activePage, user, onNavigate, isOpen, onClose 
           {navItems.map(renderItem)}
         </nav>
 
-        {isAdmin && (
-          <div className="sidebar-admin-note"><ShieldCheck size={13} /><span>Administrator tools are shown in preview mode.</span></div>
-        )}
-
         <div className="sidebar-divider" />
         <div className="sidebar-label">YOUR ACCOUNT</div>
         <nav className="nav-list" aria-label="Account navigation">
