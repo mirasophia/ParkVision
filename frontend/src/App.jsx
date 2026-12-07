@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, CarFront, Check, ChevronDown, Menu, Search, ShieldCheck, X } from 'lucide-react';
+import { Bell, CarFront, Check, ChevronDown, Menu, ShieldCheck, X } from 'lucide-react';
 import Sidebar from './components/Sidebar.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -77,7 +77,6 @@ export default function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [apiWarning, setApiWarning] = useState('');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [globalSearch, setGlobalSearch] = useState('');
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [toast, setToast] = useState('');
 
@@ -152,7 +151,6 @@ export default function App() {
     setActivePage('dashboard');
     setSelectedSlot(null);
     setNotificationsOpen(false);
-    setGlobalSearch('');
     setProfile(mockProfile);
     showToast('You have signed out of ParkVision.');
   };
@@ -195,7 +193,7 @@ export default function App() {
   const page = (() => {
     switch (activePage) {
       case 'parking-map':
-        return <ParkingMap slots={slots} onSelectSlot={selectSlot} globalSearch={globalSearch} isDemo={usesMockData} />;
+        return <ParkingMap slots={slots} onSelectSlot={selectSlot} isDemo={usesMockData} />;
       case 'slot-details':
         return <SlotDetails slot={selectedSlot} slots={slots} onBack={() => setActivePage('parking-map')} onSelectSlot={selectSlot} />;
       case 'statistics':
@@ -226,17 +224,14 @@ export default function App() {
             <div className="breadcrumb"><span>ParkVision</span><span className="breadcrumb-slash">/</span><strong>{title}</strong></div>
           </div>
           <div className="topbar-actions">
-            <form className="global-search" onSubmit={(event) => { event.preventDefault(); navigate('parking-map'); }}>
-              <Search size={16} />
-              <input value={globalSearch} onChange={(event) => setGlobalSearch(event.target.value)} placeholder="Search parking area..." aria-label="Search parking" />
-              {globalSearch && <button type="button" aria-label="Clear search" className="search-clear" onClick={() => setGlobalSearch('')}><X size={14} /></button>}
-              <kbd>↵</kbd>
-            </form>
             <div className="notification-wrap">
               <button className={`icon-button notification-button ${notificationsOpen ? 'icon-button-selected' : ''}`} aria-label="Notifications" onClick={() => setNotificationsOpen((value) => !value)}><Bell size={18} /><i /></button>
               {notificationsOpen && <div className="notification-popover"><div className="notification-popover-head"><strong>Notifications</strong><span>Sample</span></div>{activity.slice(0, 3).map((item) => <div className="notification-item" key={item.id}><span className={`notification-dot ${item.status === 'Available' ? 'green-dot' : 'red-dot'}`} /><div><strong>{item.slotId}</strong><p>{item.label}</p><small>{item.time}</small></div></div>)}<button className="notification-footer" onClick={() => { setNotificationsOpen(false); navigate('statistics'); }}>View activity summary <ChevronDown size={14} /></button></div>}
             </div>
-            <button className="topbar-profile" onClick={() => navigate('profile')} aria-label="Open profile"><span className="avatar-small">{profile.initials || 'PV'}</span><span className="topbar-profile-name">{profile.name || 'ParkVision User'}</span><span className={`role-chip role-chip-${session.user.role.toLowerCase()}`}>{session.user.role}</span><ChevronDown size={14} /></button>
+            <div className="topbar-profile">
+              <span className="avatar-small" aria-hidden="true">{profile.initials || 'PV'}</span>
+              <span className="topbar-profile-name">{profile.name || 'ParkVision User'}</span>
+            </div>
           </div>
         </header>
         <div className="page-content">

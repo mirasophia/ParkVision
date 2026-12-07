@@ -228,14 +228,13 @@ function SectionPanel({ section, slots, visibleSlots, onSelectSlot }) {
 export default function ParkingMap({
   slots = [],
   onSelectSlot,
-  globalSearch = '',
   isDemo,
 }) {
   const [sectionFilter, setSectionFilter] = useState('All sections');
   const [statusFilter, setStatusFilter] = useState('All spaces');
   const [localSearch, setLocalSearch] = useState('');
 
-  const searchTerm = (localSearch || globalSearch).trim().toLowerCase();
+  const searchTerm = localSearch.trim().toLowerCase();
 
   const preparedSlots = useMemo(
     () =>

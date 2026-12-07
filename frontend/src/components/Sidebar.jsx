@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   Map,
   UserRound,
-  X,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -62,7 +61,6 @@ export default function Sidebar({ activePage, user, onNavigate, isOpen, onClose 
             <span className="brand-name">ParkVision</span>
             <span className="brand-tagline">Smarter Parking</span>
           </div>
-          <button className="icon-button sidebar-close" onClick={onClose} aria-label="Close menu"><X size={19} /></button>
         </div>
 
         <div className="sidebar-label">WORKSPACE</div>
