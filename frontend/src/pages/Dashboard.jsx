@@ -2,7 +2,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CarFront,
-  CheckCircle2,
   Clock3,
   KeyRound,
   MapPin,
@@ -16,7 +15,7 @@ function formatDate() {
   return new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date());
 }
 
-export default function Dashboard({ summary, slots, activity, statistics, user, onNavigate, onSelectSlot, onRefresh, loading, isDemo }) {
+export default function Dashboard({ summary, slots, activity, statistics, user, onNavigate, onSelectSlot, onRefresh, loading }) {
   const isAdmin = user?.role === 'Admin';
   const firstName = user?.name || user?.fullName?.split(/\s+/)[0] || (isAdmin ? 'Admin' : 'Student');
   const previewSlots = slots.filter((slot) => slot.area === 'Left Section').slice(0, 16);
@@ -35,8 +34,6 @@ export default function Dashboard({ summary, slots, activity, statistics, user, 
           <button className="button button-secondary button-small" onClick={onRefresh} disabled={loading}><RefreshCw size={14} className={loading ? 'spin' : ''} /> Refresh data</button>
         </div>
       </section>
-
-      {isDemo && <div className="demo-notice"><span className="notice-mark"><CheckCircle2 size={16} /></span><span>{isAdmin ? 'Admin preview' : 'Student preview'}</span><span className="notice-separator">·</span><span>{isAdmin ? 'Sample records only. Administrative changes are not connected to FastAPI yet.' : 'You have read-only access to sample parking information.'}</span></div>}
 
       {!isAdmin && (
         <section className="role-welcome-card student-welcome-card">
@@ -62,7 +59,7 @@ export default function Dashboard({ summary, slots, activity, statistics, user, 
         <section className="admin-dashboard-quick-grid">
           <button className="panel admin-quick-card" type="button" onClick={() => onNavigate('admin-console')}>
             <span className="admin-quick-icon"><Users size={18} /></span>
-            <span className="admin-quick-copy"><strong>Account access</strong><small>Review demo roles and access policy</small></span>
+            <span className="admin-quick-copy"><strong>Account access</strong><small>Review account roles and access policy</small></span>
             <ArrowRight size={16} />
           </button>
           <button className="panel admin-quick-card" type="button" onClick={() => onNavigate('admin-console')}>
@@ -95,20 +92,19 @@ export default function Dashboard({ summary, slots, activity, statistics, user, 
         </article>
 
         <article className="panel activity-panel">
-          <div className="panel-header"><div><div className="panel-title-with-icon"><Clock3 size={17} /><h2>{isAdmin ? 'Latest system activity' : 'Recent Activity'}</h2></div><p className="panel-subtitle">Latest status changes</p></div><span className="activity-sample-label">{isDemo ? 'SAMPLE' : 'LATEST'}</span></div>
+          <div className="panel-header"><div><div className="panel-title-with-icon"><Clock3 size={17} /><h2>{isAdmin ? 'Latest system activity' : 'Recent Activity'}</h2></div><p className="panel-subtitle">Latest status changes</p></div><span className="activity-sample-label">LATEST</span></div>
           <RecentActivity items={activity} />
           <div className="activity-panel-footer"><span>{isAdmin ? 'Review CV status updates' : 'Parking status history'}</span><button className="text-link" onClick={() => onNavigate('statistics')}>View statistics <ArrowRight size={14} /></button></div>
         </article>
       </section>
 
       <section className="panel trend-panel">
-        <div className="panel-header"><div><div className="panel-title-with-icon"><ArrowUpRight size={17} /><h2>{isAdmin ? 'Occupancy monitoring' : 'Occupancy at a glance'}</h2></div><p className="panel-subtitle">Example trend throughout the day</p></div><button className="text-link" onClick={() => onNavigate('statistics')}>View report <ArrowRight size={15} /></button></div>
+        <div className="panel-header"><div><div className="panel-title-with-icon"><ArrowUpRight size={17} /><h2>{isAdmin ? 'Occupancy monitoring' : 'Occupancy at a glance'}</h2></div></div><button className="text-link" onClick={() => onNavigate('statistics')}>View report <ArrowRight size={15} /></button></div>
         <div className="trend-chart-wrap">
-          <div className="trend-callout"><span>Current occupancy</span><strong>{summary.occupancyRate}%</strong><small><span className="tiny-status-dot green-dot" /> Sample data</small></div>
+          <div className="trend-callout"><span>Current occupancy</span><strong>{summary.occupancyRate}%</strong></div>
           <div className="trend-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={lastTrend} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}><defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#398653" stopOpacity={0.18} /><stop offset="100%" stopColor="#398653" stopOpacity={0.01} /></linearGradient></defs><Tooltip formatter={(value) => [`${value}%`, 'Occupancy']} contentStyle={{ borderRadius: 10, borderColor: '#e5eae3', fontSize: 12 }} /><Area type="monotone" dataKey="occupancyRate" stroke="#398653" strokeWidth={2.5} fill="url(#trendFill)" /></AreaChart></ResponsiveContainer></div>
         </div>
       </section>
-      <div className="small-footnote">{isAdmin ? 'Admin view · ' : 'Student view · '}{isDemo ? 'All account and parking records shown here are sample data for frontend development.' : 'Parking values are supplied by the backend API.'}</div>
     </div>
   );
 }

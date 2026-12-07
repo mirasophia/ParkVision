@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, CarFront, Check, ChevronDown, Menu, ShieldCheck, X } from 'lucide-react';
+import { Bell, CarFront, Check, ChevronDown, Menu, X } from 'lucide-react';
 import Sidebar from './components/Sidebar.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -16,7 +16,6 @@ import {
   getPopularTimes,
   getRecentActivity,
   getStatistics,
-  getUserProfile,
   usesMockData,
 } from './services/api.js';
 import {
@@ -24,11 +23,10 @@ import {
   loginUser,
   logoutUser,
   registerStudent,
-  usesMockAuth,
+  updateProfileName,
 } from './services/auth.js';
 import {
   mockPopularTimes,
-  mockProfile,
   mockSlots,
   mockStatistics,
   mockSummary,
@@ -47,11 +45,8 @@ const pageTitles = {
 
 const allowedAppPages = new Set(Object.keys(pageTitles));
 
-function profileFromSession(session) {
-  const user = session?.user;
-  if (!user) return mockProfile;
+function profileFromUser(user) {
   return {
-    ...mockProfile,
     ...user,
     name: user.name || user.fullName?.split(/\s+/)[0] || 'ParkVision User',
     fullName: user.fullName || user.name || 'ParkVision User',
@@ -70,7 +65,6 @@ export default function App() {
   const [summary, setSummary] = useState(mockSummary);
   const [statistics, setStatistics] = useState(mockStatistics);
   const [popularTimes, setPopularTimes] = useState(mockPopularTimes);
-  const [profile, setProfile] = useState(() => profileFromSession(getAuthSession()));
   const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
@@ -97,30 +91,23 @@ export default function App() {
       getParkingSlots(),
       getStatistics(),
       getPopularTimes(),
-      getUserProfile(),
       getRecentActivity(),
     ]);
-    const [summaryResult, slotsResult, statisticsResult, popularResult, profileResult, activityResult] = results;
+    const [summaryResult, slotsResult, statisticsResult, popularResult, activityResult] = results;
     let failures = 0;
     if (summaryResult.status === 'fulfilled') setSummary(summaryResult.value); else failures += 1;
     if (slotsResult.status === 'fulfilled') setSlots(slotsResult.value); else failures += 1;
     if (statisticsResult.status === 'fulfilled') setStatistics(statisticsResult.value); else failures += 1;
     if (popularResult.status === 'fulfilled') setPopularTimes(popularResult.value); else failures += 1;
-    if (profileResult.status === 'fulfilled' && !usesMockData) {
-      setProfile({ ...profileResult.value, role: session.user.role });
-    }
     if (activityResult.status === 'fulfilled') setActivity(activityResult.value);
     if (failures > 0) {
-      setApiWarning(`${failures} API request${failures > 1 ? 's' : ''} could not be loaded. Existing sample data stays visible; check that the backend is running and its endpoints match README_ID.md.`);
+      setApiWarning(`${failures} API request${failures > 1 ? 's' : ''} could not be loaded. Some displayed values may be outdated. Check the backend connection.`);
     }
     setLoading(false);
   }, [session]);
 
   useEffect(() => {
-    if (session) {
-      setProfile(profileFromSession(session));
-      loadData();
-    }
+    loadData();
   }, [session, loadData]);
 
   const showToast = useCallback((message) => {
@@ -134,7 +121,6 @@ export default function App() {
     try {
       const nextSession = await loginUser(credentials);
       setSession(nextSession);
-      setProfile(profileFromSession(nextSession));
       setActivePage('dashboard');
       setSelectedSlot(null);
       setApiWarning('');
@@ -153,6 +139,10 @@ export default function App() {
     }
   };
 
+  const handleProfileSave = async (name) => {
+    setSession(await updateProfileName(name));
+  };
+
   const handleLogout = () => {
     logoutUser();
     setSession(null);
@@ -161,7 +151,6 @@ export default function App() {
     setNotificationsOpen(false);
     setLastSeenActivityId(null);
     setActivity([]);
-    setProfile(mockProfile);
     showToast('You have signed out of ParkVision.');
   };
 
@@ -194,33 +183,33 @@ export default function App() {
         onLogin={handleLogin}
         onRegister={handleRegister}
         isBusy={authBusy}
-        authMode={usesMockAuth()}
       />
     );
   }
 
+  const profile = profileFromUser(session.user);
   const title = pageTitles[activePage] || 'Dashboard';
   const page = (() => {
     switch (activePage) {
       case 'parking-map':
-        return <ParkingMap slots={slots} onSelectSlot={selectSlot} isDemo={usesMockData} />;
+        return <ParkingMap slots={slots} onSelectSlot={selectSlot} />;
       case 'slot-details':
         return <SlotDetails slot={selectedSlot} slots={slots} onBack={() => setActivePage('parking-map')} onSelectSlot={selectSlot} />;
       case 'statistics':
-        return <Statistics summary={summary} statistics={statistics} isDemo={usesMockData} />;
+        return <Statistics summary={summary} statistics={statistics} />;
       case 'popular-time':
         return <PopularTime popularTimes={popularTimes} />;
       case 'profile':
-        return <Profile profile={profile} onNotify={showToast} onLogout={handleLogout} />;
+        return <Profile profile={profile} onNotify={showToast} onSave={handleProfileSave} onLogout={handleLogout} />;
       case 'about':
         return <About onNavigate={navigate} />;
       case 'admin-console':
         return session.user.role === 'Admin'
           ? <AdminConsole onNavigate={navigate} />
-          : <Dashboard summary={summary} slots={slots} activity={activity} statistics={statistics} user={session.user} onNavigate={navigate} onSelectSlot={selectSlot} onRefresh={loadData} loading={loading} isDemo={usesMockData} />;
+          : <Dashboard summary={summary} slots={slots} activity={activity} statistics={statistics} user={session.user} onNavigate={navigate} onSelectSlot={selectSlot} onRefresh={loadData} loading={loading} />;
       case 'dashboard':
       default:
-        return <Dashboard summary={summary} slots={slots} activity={activity} statistics={statistics} user={session.user} onNavigate={navigate} onSelectSlot={selectSlot} onRefresh={loadData} loading={loading} isDemo={usesMockData} />;
+        return <Dashboard summary={summary} slots={slots} activity={activity} statistics={statistics} user={session.user} onNavigate={navigate} onSelectSlot={selectSlot} onRefresh={loadData} loading={loading} />;
     }
   })();
 
@@ -240,16 +229,15 @@ export default function App() {
             </div>
             <div className="topbar-profile">
               <span className="avatar-small" aria-hidden="true">{profile.initials || 'PV'}</span>
-              <span className="topbar-profile-name">{profile.name || 'ParkVision User'}</span>
+              <span className="topbar-profile-name">{profile.fullName}</span>
             </div>
           </div>
         </header>
         <div className="page-content">
           {!usesMockData && apiWarning && <div className="api-warning"><span><CarFront size={17} /></span><div><strong>Backend connection needs attention</strong><p>{apiWarning}</p></div><button aria-label="Dismiss warning" onClick={() => setApiWarning('')}><X size={16} /></button></div>}
-          {usesMockData && <div className="auth-session-notice"><ShieldCheck size={15} /><span>Signed in as <strong>{session.user.role}</strong></span><span className="notice-separator">·</span><span>Mock authentication and sample parking data</span></div>}
           {page}
         </div>
-        <footer className="app-footer"><span>© 2026 ParkVision</span><span className="footer-status"><span className={`live-dot ${usesMockData ? 'demo-dot' : ''}`} /> {usesMockData ? 'Demo data mode' : 'API mode'} · {session.user.role} session</span></footer>
+        <footer className="app-footer"><span>© 2026 ParkVision</span><span className="footer-status">{session.user.role} session</span></footer>
       </main>
       {toast && <div className="toast-message"><span><Check size={16} /></span>{toast}</div>}
     </div>

@@ -29,6 +29,10 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
+class UpdateProfileRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
 def ensure_users_table() -> None:
     """Create the authentication table without changing the parking tables."""
     statement = text("""
@@ -185,6 +189,31 @@ def get_current_user(
 @router.get("/me")
 def get_me(current_user: dict = Depends(get_current_user)):
     return {"user": current_user}
+
+
+@router.patch("/me")
+def update_me(payload: UpdateProfileRequest, current_user: dict = Depends(get_current_user)):
+    name = payload.name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Name is required.")
+
+    try:
+        with engine.begin() as connection:
+            row = connection.execute(
+                text("""
+                    UPDATE users
+                    SET name = :name
+                    WHERE user_id = :user_id AND is_active
+                    RETURNING user_id, name, email, role, created_at
+                """),
+                {"name": name, "user_id": current_user["user_id"]},
+            ).mappings().first()
+    except SQLAlchemyError:
+        raise HTTPException(status_code=500, detail="Could not update your profile.")
+
+    if row is None:
+        raise HTTPException(status_code=401, detail="The account is inactive or could not be found.")
+    return {"user": _public_user(row)}
 
 
 def require_roles(*allowed_roles: str):

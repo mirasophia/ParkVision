@@ -1,4 +1,4 @@
-import { getAccessToken, getAuthSession } from './auth.js';
+import { getAccessToken } from './auth.js';
 import {
   mockPopularTimes,
   mockStatistics,
@@ -232,45 +232,6 @@ export async function getPopularTimes() {
     // Endpoint popular-times belum tersedia: gunakan data contoh.
     return mockPopularTimes;
   }
-}
-
-export async function getUserProfile() {
-  const user = getAuthSession()?.user;
-
-  if (!user) {
-    throw new Error('Your session is unavailable. Please sign in again.');
-  }
-
-  const fullName =
-    user.fullName ??
-    user.full_name ??
-    user.name ??
-    'ParkVision User';
-
-  const name =
-    user.name ??
-    fullName.split(/\s+/)[0];
-
-  return {
-    ...user,
-    name,
-    fullName,
-    email: user.email ?? '',
-    role: user.role ?? 'Student',
-    memberSince:
-      user.memberSince ??
-      user.member_since ??
-      '—',
-    initials:
-      user.initials ??
-      fullName
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((part) => part[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase(),
-  };
 }
 
 export async function getRecentActivity({ allowEmptyOnError = true } = {}) {

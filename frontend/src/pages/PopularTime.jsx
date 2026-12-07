@@ -22,7 +22,7 @@ export default function PopularTime({ popularTimes }) {
       <PageHeading eyebrow="PLAN AHEAD" title="Popular Time" description="Explore example parking patterns by day and time to spot busier periods." />
       <div className="popular-highlight-grid">
         <article className="popular-highlight"><span className="popular-highlight-icon"><TrendingUp size={19} /></span><div><small>Peak estimated occupancy</small><strong>{peak}%</strong><span className="muted-line">{peakDay} · {peakHour}</span></div></article>
-        <article className="popular-highlight"><span className="popular-highlight-icon popular-icon-warm"><Clock3 size={19} /></span><div><small>Average occupancy</small><strong>{average}%</strong><span className="muted-line">Across all sample periods</span></div></article>
+        <article className="popular-highlight"><span className="popular-highlight-icon popular-icon-warm"><Clock3 size={19} /></span><div><small>Average occupancy</small><strong>{average}%</strong><span className="muted-line">Across all displayed periods</span></div></article>
       </div>
       <section className="panel heatmap-panel">
         <SectionTitle title="Weekly occupancy heatmap" subtitle="Cell color represents estimated occupancy at each time." />

@@ -138,8 +138,28 @@ export function getAccessToken() {
   return session?.isMock ? null : (session?.accessToken || null);
 }
 
-export function usesMockAuth() {
-  return USE_MOCK_AUTH;
+export async function updateProfileName(name) {
+  const session = getAuthSession();
+  if (!session?.accessToken || session.isMock) {
+    throw new Error('Sign in with a ParkVision account to update your profile.');
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${session.accessToken}`,
+    },
+    body: JSON.stringify({ name }),
+  });
+  if (!response.ok) throw await readError(response);
+
+  const { user } = await response.json();
+  if (getAccessToken() !== session.accessToken) {
+    throw new Error('Your session changed. Please sign in again.');
+  }
+
+  return storeSession({ ...session, user: normalizeUser(user, session.user) });
 }
 
 export async function loginUser({ email, password }) {
@@ -155,7 +175,7 @@ export async function loginUser({ email, password }) {
     const passwordDigest = await hashDemoPassword(password);
     const registered = readRegisteredDemoUsers().find((account) => account.email === normalizedEmail && account.passwordDigest === passwordDigest);
     if (!registered) {
-      throw new Error('Email or password is incorrect. You can use one of the demo accounts shown on this page.');
+      throw new Error('Email or password is incorrect.');
     }
     const { passwordDigest: _passwordDigest, ...safeUser } = registered;
     return storeSession({ user: normalizeUser(safeUser), accessToken: null, isMock: true });
@@ -198,7 +218,7 @@ export async function registerStudent({ fullName, email, password }) {
       passwordDigest,
     };
     writeRegisteredDemoUsers([...registeredUsers, user]);
-    return { message: 'Student account created in demo mode. You can now log in.', isMock: true };
+    return { message: 'Student account created. You can now sign in.', isMock: true };
   }
 
   const response = await fetch(`${API_BASE_URL}/api/auth/register`, {

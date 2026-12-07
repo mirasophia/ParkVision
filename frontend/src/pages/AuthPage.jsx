@@ -12,12 +12,7 @@ import {
   UserRound,
 } from 'lucide-react';
 
-const DEMO_CREDENTIALS = {
-  student: { email: 'student@parkvision.demo', password: 'Student123!' },
-  admin: { email: 'admin@parkvision.demo', password: 'Admin123!' },
-};
-
-export default function AuthPage({ onLogin, onRegister, isBusy = false, authMode = true }) {
+export default function AuthPage({ onLogin, onRegister, isBusy = false }) {
   const [mode, setMode] = useState('login');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -33,14 +28,6 @@ export default function AuthPage({ onLogin, onRegister, isBusy = false, authMode
     setSuccess('');
     setPassword('');
     setConfirmPassword('');
-  };
-
-  const fillDemo = (account) => {
-    setMode('login');
-    setEmail(account.email);
-    setPassword(account.password);
-    setError('');
-    setSuccess('Demo credentials filled in. Select Sign in to continue.');
   };
 
   const submit = async (event) => {
@@ -150,16 +137,6 @@ export default function AuthPage({ onLogin, onRegister, isBusy = false, authMode
             </button>
           </form>
 
-          {mode === 'login' && authMode && (
-            <div className="auth-demo-panel">
-              <div className="auth-demo-title"><span>DEMO ACCESS</span><small>Mock authentication enabled</small></div>
-              <div className="auth-demo-account"><div><strong>Student</strong><small>Read parking information</small></div><button type="button" onClick={() => fillDemo(DEMO_CREDENTIALS.student)}>Use demo</button></div>
-              <div className="auth-demo-account"><div><strong>Admin</strong><small>Admin role preview</small></div><button type="button" onClick={() => fillDemo(DEMO_CREDENTIALS.admin)}>Use demo</button></div>
-              <p>Demo passwords: <code>Student123!</code> and <code>Admin123!</code>. These accounts are for local UI testing only.</p>
-            </div>
-          )}
-
-          <div className="auth-security-note"><ShieldCheck size={15} /><span>Protected access is verified by the backend. This frontend is currently using mock authentication for development.</span></div>
           <p className="auth-copyright">© 2026 ParkVision · Mobile Pervasive Computing</p>
         </div>
       </section>

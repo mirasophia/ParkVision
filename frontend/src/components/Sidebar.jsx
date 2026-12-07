@@ -78,7 +78,7 @@ export default function Sidebar({ activePage, user, onNavigate, isOpen, onClose 
             <CarFront className="illustration-car" size={34} />
           </div>
           <p className="sidebar-motto">Park smarter,<br />go further.</p>
-          <span className="sidebar-version">PARKVISION • {user?.role?.toUpperCase() || 'DEMO'}</span>
+          <span className="sidebar-version">PARKVISION • {user?.role?.toUpperCase() || 'USER'}</span>
         </div>
       </aside>
     </>

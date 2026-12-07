@@ -228,7 +228,6 @@ function SectionPanel({ section, slots, visibleSlots, onSelectSlot }) {
 export default function ParkingMap({
   slots = [],
   onSelectSlot,
-  isDemo,
 }) {
   const [sectionFilter, setSectionFilter] = useState('All sections');
   const [statusFilter, setStatusFilter] = useState('All spaces');
@@ -451,9 +450,7 @@ export default function ParkingMap({
       </section>
 
       <div className="small-footnote">
-        {isDemo
-          ? 'Demo statuses are used because the backend API is in demo-data mode.'
-          : 'Slot status comes from the parking API. The layout follows the slot mapping in the notebook.'}
+        Slot status comes from the parking API. The layout follows the slot mapping in the notebook.
       </div>
     </div>
   );

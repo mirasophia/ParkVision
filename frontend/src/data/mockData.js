@@ -18,21 +18,14 @@ function makeSlots() {
         sectionKey: section.prefix,
         status: availableIds.has(number) ? 'Available' : 'Occupied',
         floor: 'Outdoor ground level',
-        nearby: [],
+        nearby: [number - 1, number + 1]
+          .filter((candidate) => candidate > 0 && candidate <= section.count)
+          .map((candidate) => `${section.prefix}${String(candidate).padStart(2, '0')}`),
         lastUpdated: `10:${String((slots.length * 3) % 60).padStart(2, '0')} AM`,
       });
     }
   }
-  return slots.map((slot) => {
-    const number = Number(slot.slotId.slice(1));
-    const sectionSlots = slots.filter((item) => item.sectionKey === slot.sectionKey);
-    return {
-      ...slot,
-      nearby: [number - 1, number + 1]
-        .filter((candidate) => candidate > 0 && candidate <= sectionSlots.length)
-        .map((candidate) => `${slot.sectionKey}${String(candidate).padStart(2, '0')}`),
-    };
-  });
+  return slots;
 }
 
 export const mockSlots = makeSlots();
@@ -45,19 +38,12 @@ export const mockSummary = {
   occupancyRate: Math.round((totalOccupied / mockSlots.length) * 1000) / 10,
 };
 
-export const mockRecentActivity = [
-  { id: 1, slotId: 'L05', status: 'Occupied', label: 'Slot L05 is occupied', time: '10:19 AM' },
-  { id: 2, slotId: 'M13', status: 'Occupied', label: 'Slot M13 is occupied', time: '10:17 AM' },
-  { id: 3, slotId: 'R13', status: 'Available', label: 'Slot R13 is available', time: '10:05 AM' },
-  { id: 4, slotId: 'L22', status: 'Available', label: 'Slot L22 is available', time: '09:58 AM' },
-];
-
 export const mockStatistics = {
   occupancyTrend: [
     { label: '07 AM', occupancyRate: 72.5 },
     { label: '08 AM', occupancyRate: 74.0 },
     { label: '09 AM', occupancyRate: 76.8 },
-    { label: '10 AM', occupancyRate: 78.3 },
+    { label: '10 AM', occupancyRate: 65.0 },
     { label: '11 AM', occupancyRate: 81.2 },
     { label: '12 PM', occupancyRate: 79.7 },
     { label: '01 PM', occupancyRate: 77.1 },
@@ -88,13 +74,4 @@ export const mockPopularTimes = {
     { day: 'Saturday', values: [42, 45, 50, 54, 59, 53, 49, 52, 57, 46] },
     { day: 'Sunday', values: [30, 34, 39, 44, 48, 42, 37, 40, 45, 33] },
   ],
-};
-
-export const mockProfile = {
-  name: 'Mira Sophia',
-  fullName: 'Mira Sophia Ikhsawiyanthi',
-  email: 'mira@parkvision.demo',
-  role: 'Campus Community',
-  memberSince: 'September 2026',
-  initials: 'MS',
 };
