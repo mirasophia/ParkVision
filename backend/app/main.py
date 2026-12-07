@@ -58,7 +58,7 @@ def system_check():
     except SQLAlchemyError:
         raise HTTPException(
             status_code=503,
-            detail="Backend berjalan, tetapi koneksi database gagal."
+            detail="Could not connect to the database."
         )
 
 
@@ -78,7 +78,7 @@ def get_parking_slots(current_user: dict = Depends(get_current_user)):
     except SQLAlchemyError:
         raise HTTPException(
             status_code=500,
-            detail="Gagal mengambil data slot parkir."
+            detail="Could not load parking slots."
         )
 
 
@@ -112,7 +112,7 @@ def get_parking_summary(current_user: dict = Depends(get_current_user)):
     except SQLAlchemyError:
         raise HTTPException(
             status_code=500,
-            detail="Gagal menghitung ringkasan parkir."
+            detail="Could not calculate the parking summary."
         )
 
 
@@ -138,7 +138,7 @@ def get_recent_parking_activity(
     except SQLAlchemyError:
         raise HTTPException(
             status_code=500,
-            detail="Gagal mengambil aktivitas parkir terbaru."
+            detail="Could not load recent parking activity."
         )
 
 
@@ -170,7 +170,7 @@ def get_slot_history(slot_code: str, current_user: dict = Depends(get_current_us
             if not slot_exists:
                 raise HTTPException(
                     status_code=404,
-                    detail=f"Slot {slot_code} tidak ditemukan."
+                    detail=f"Parking slot {slot_code} was not found."
                 )
 
         return {
@@ -182,7 +182,7 @@ def get_slot_history(slot_code: str, current_user: dict = Depends(get_current_us
     except SQLAlchemyError:
         raise HTTPException(
             status_code=500,
-            detail="Gagal mengambil riwayat status slot."
+            detail="Could not load parking slot history."
         )
 
 
@@ -209,7 +209,7 @@ def get_parking_slot(slot_code: str, current_user: dict = Depends(get_current_us
         if row is None:
             raise HTTPException(
                 status_code=404,
-                detail=f"Slot {slot_code} tidak ditemukan."
+                detail=f"Parking slot {slot_code} was not found."
             )
 
         return dict(row)
@@ -218,7 +218,7 @@ def get_parking_slot(slot_code: str, current_user: dict = Depends(get_current_us
     except SQLAlchemyError:
         raise HTTPException(
             status_code=500,
-            detail="Gagal mengambil detail slot parkir."
+            detail="Could not load parking slot details."
         )
 
 @app.post("/api/parking-status-updates")
@@ -257,7 +257,7 @@ def update_parking_status(
                 raise HTTPException(
                     status_code=404,
                     detail={
-                        "message": "Ada kode slot yang belum terdaftar.",
+                        "message": "One or more slot codes are unregistered.",
                         "unknown_slot_codes": unknown_codes
                     }
                 )
@@ -326,7 +326,7 @@ def update_parking_status(
                 changed_slots.append(slot.slot_code)
 
         return {
-            "message": "Pembaruan status berhasil diproses.",
+            "message": "Parking status updates were processed.",
             "source": payload.source,
             "changed_slots": changed_slots,
             "unchanged_slots": unchanged_slots
@@ -337,7 +337,7 @@ def update_parking_status(
     except SQLAlchemyError:
         raise HTTPException(
             status_code=500,
-            detail="Gagal menyimpan pembaruan status parkir."
+            detail="Could not save parking status updates."
         )
 
 
@@ -367,7 +367,7 @@ def get_admin_dashboard(current_admin: dict = Depends(require_roles("admin"))):
     except SQLAlchemyError:
         raise HTTPException(
             status_code=500,
-            detail="Gagal mengambil ringkasan Admin Dashboard."
+            detail="Could not load the Admin Console summary."
         )
 
 
@@ -386,5 +386,5 @@ def get_admin_users(current_admin: dict = Depends(require_roles("admin"))):
     except SQLAlchemyError:
         raise HTTPException(
             status_code=500,
-            detail="Gagal mengambil daftar akun untuk Admin Console."
+            detail="Could not load the account list."
         )

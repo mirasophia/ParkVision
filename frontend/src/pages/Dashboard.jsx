@@ -7,7 +7,6 @@ import {
   KeyRound,
   MapPin,
   RefreshCw,
-  ShieldCheck,
   Users,
 } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, Tooltip } from 'recharts';
@@ -39,13 +38,7 @@ export default function Dashboard({ summary, slots, activity, statistics, user, 
 
       {isDemo && <div className="demo-notice"><span className="notice-mark"><CheckCircle2 size={16} /></span><span>{isAdmin ? 'Admin preview' : 'Student preview'}</span><span className="notice-separator">·</span><span>{isAdmin ? 'Sample records only. Administrative changes are not connected to FastAPI yet.' : 'You have read-only access to sample parking information.'}</span></div>}
 
-      {isAdmin ? (
-        <section className="role-welcome-card admin-welcome-card">
-          <span className="role-welcome-icon"><ShieldCheck size={20} /></span>
-          <div className="role-welcome-copy"><strong>Administrator access</strong><p>You can review parking data and access the Admin Console preview. Account and parking changes will become available after protected backend endpoints are connected.</p></div>
-          <button className="button button-primary button-small" onClick={() => onNavigate('admin-console')}>Open Admin Console <ArrowRight size={14} /></button>
-        </section>
-      ) : (
+      {!isAdmin && (
         <section className="role-welcome-card student-welcome-card">
           <span className="role-welcome-icon"><CarFront size={20} /></span>
           <div className="role-welcome-copy"><strong>Student parking access</strong><p>Browse available spaces, check slot details, and review occupancy trends. Parking information is read-only for Student accounts.</p></div>
@@ -54,11 +47,11 @@ export default function Dashboard({ summary, slots, activity, statistics, user, 
       )}
 
       <section className="stat-grid" aria-label="Parking summary">
-        <StatCard title="Total Slots" value={summary.totalSlots} subtitle="Across all parking areas" icon={CarFront} tone="neutral" corner={<ArrowUpRight size={15} />} />
+        <StatCard title="Total Slots" value={summary.totalSlots} subtitle="Across all parking areas" icon={CarFront} tone="neutral" />
         <StatCard title="Available" value={summary.available} subtitle="Spaces ready to use" icon={CarFront} tone="green" corner={<span className="tiny-status-dot green-dot" />} />
         <StatCard title="Occupied" value={summary.occupied} subtitle="Currently in use" icon={CarFront} tone="red" corner={<span className="tiny-status-dot red-dot" />} />
         <article className="stat-card stat-rate">
-          <div className="stat-topline"><div className="stat-icon"><span className="rate-ring-mini">%</span></div><span className="stat-corner trend-up"><ArrowUpRight size={15} /> Snapshot</span></div>
+          <div className="stat-topline"><div className="stat-icon"><span className="rate-ring-mini">%</span></div></div>
           <div className="stat-value">{summary.occupancyRate}%</div>
           <div className="stat-label">Occupancy Rate</div>
           <div className="rate-meter"><span style={{ width: `${summary.occupancyRate}%` }} /></div>

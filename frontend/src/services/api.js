@@ -238,7 +238,7 @@ export async function getUserProfile() {
   const user = getAuthSession()?.user;
 
   if (!user) {
-    throw new Error('Sesi login tidak ditemukan. Silakan login kembali.');
+    throw new Error('Your session is unavailable. Please sign in again.');
   }
 
   const fullName =

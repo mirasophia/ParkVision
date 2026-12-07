@@ -34,7 +34,7 @@ export function StatCard({ title, value, subtitle, icon: Icon, tone = 'green', c
 
 export function SectionTitle({ title, subtitle, action }) {
   return (
-    <div className="section-title-row">
+    <div className="panel-header section-title-row">
       <div><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
       {action}
     </div>

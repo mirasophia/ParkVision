@@ -1,6 +1,6 @@
 import { CarFront, Filter, MapPin, Search } from 'lucide-react';
 import { Fragment, useMemo, useState } from 'react';
-import { Legend, PageHeading } from '../components/Shared.jsx';
+import { PageHeading } from '../components/Shared.jsx';
 
 const SECTIONS = [
   { key: 'L', name: 'Left Section', subtitle: 'Block L' },
@@ -235,6 +235,7 @@ export default function ParkingMap({
   const [localSearch, setLocalSearch] = useState('');
 
   const searchTerm = localSearch.trim().toLowerCase();
+  const searchedSection = SECTIONS.find((section) => section.key.toLowerCase() === searchTerm);
 
   const preparedSlots = useMemo(
     () =>
@@ -249,15 +250,15 @@ export default function ParkingMap({
     const statusMatches =
       statusFilter === 'All spaces' || slot.status === statusFilter;
 
-    const queryMatches =
-      !searchTerm ||
-      String(slot.slotId).toLowerCase().includes(searchTerm) ||
-      String(slot.area).toLowerCase().includes(searchTerm) ||
-      sectionKeyFor(slot).toLowerCase() === searchTerm;
+    const queryMatches = searchedSection
+      ? slot.sectionKey === searchedSection.key
+      : !searchTerm ||
+        String(slot.slotId).toLowerCase().includes(searchTerm) ||
+        String(slot.area).toLowerCase().includes(searchTerm);
 
     const sectionMatches =
       sectionFilter === 'All sections' ||
-      sectionKeyFor(slot) === sectionFilter;
+      slot.sectionKey === sectionFilter;
 
     return statusMatches && queryMatches && sectionMatches;
   });
@@ -275,8 +276,7 @@ export default function ParkingMap({
     : 0;
 
   const shownSections = SECTIONS.filter(
-    (section) =>
-      sectionFilter === 'All sections' || section.key === sectionFilter
+    (section) => sectionFilter === 'All sections' || section.key === sectionFilter
   );
 
   return (
@@ -284,7 +284,7 @@ export default function ParkingMap({
       <PageHeading
         eyebrow="VIDEO-BASED OCCUPANCY"
         title="Parking Map"
-        description="Denah mengikuti susunan slot pada video dan notebook. Pilih slot untuk melihat detailnya."
+        description="The map follows the parking layout shown in the video. Select a slot to view its details."
         action={
           <div className="area-select-wrap">
             <MapPin size={16} />
@@ -345,10 +345,9 @@ export default function ParkingMap({
               <h2>Parking layout · 3 sections</h2>
             </div>
             <p className="panel-subtitle">
-              L: 24 slots · M: 22 slots · R: 23 slots, mengikuti mapping notebook.
+              L: 24 slots · M: 22 slots · R: 23 slots
             </p>
           </div>
-          <Legend />
         </div>
 
         <div className="map-control-row video-map-controls">
@@ -388,9 +387,7 @@ export default function ParkingMap({
         </div>
 
         <div
-          className={`video-parking-layout ${
-            shownSections.length === 1 ? 'video-parking-layout-single' : ''
-          }`}
+          className={`video-parking-layout ${shownSections.length === 1 ? 'video-parking-layout-single' : ''}`}
         >
           <div
             className="video-edge-road video-edge-road-left"
@@ -456,7 +453,7 @@ export default function ParkingMap({
       <div className="small-footnote">
         {isDemo
           ? 'Demo statuses are used because the backend API is in demo-data mode.'
-          : 'Status slot berasal dari backend API. Posisi visual mengikuti mapping slot pada notebook.'}
+          : 'Slot status comes from the parking API. The layout follows the slot mapping in the notebook.'}
       </div>
     </div>
   );

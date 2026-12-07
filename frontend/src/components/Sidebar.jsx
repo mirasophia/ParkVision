@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   Map,
   UserRound,
-  ShieldCheck,
   Users,
 } from 'lucide-react';
 
@@ -49,8 +48,6 @@ export default function Sidebar({ activePage, user, onNavigate, isOpen, onClose 
     );
   };
 
-  const isAdmin = user?.role === 'Admin';
-
   return (
     <>
       {isOpen && <button aria-label="Close navigation" className="sidebar-scrim" onClick={onClose} />}
@@ -75,11 +72,6 @@ export default function Sidebar({ activePage, user, onNavigate, isOpen, onClose 
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="sidebar-role-card">
-            <span className="sidebar-role-icon"><ShieldCheck size={16} /></span>
-            <span><strong>{user?.role || 'User'}</strong><small>{user?.email || 'Authenticated session'}</small></span>
-            <i className={`role-status-dot ${isAdmin ? 'role-status-admin' : ''}`} />
-          </div>
           <div className="sidebar-illustration" aria-hidden="true">
             <div className="illustration-sun" />
             <div className="illustration-road"><span /><span /><span /></div>

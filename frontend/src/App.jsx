@@ -209,7 +209,7 @@ export default function App() {
       case 'statistics':
         return <Statistics summary={summary} statistics={statistics} isDemo={usesMockData} />;
       case 'popular-time':
-        return <PopularTime popularTimes={popularTimes} isDemo={usesMockData} />;
+        return <PopularTime popularTimes={popularTimes} />;
       case 'profile':
         return <Profile profile={profile} onNotify={showToast} onLogout={handleLogout} />;
       case 'about':

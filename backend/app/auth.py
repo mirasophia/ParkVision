@@ -52,7 +52,7 @@ def _get_jwt_secret() -> str:
     if len(secret) < 32 or secret.startswith("replace_"):
         raise HTTPException(
             status_code=503,
-            detail="JWT_SECRET_KEY belum diatur dengan secret lokal yang kuat.",
+            detail="Configure JWT_SECRET_KEY with a strong secret.",
         )
     return secret
 
@@ -84,7 +84,7 @@ def _public_user(row) -> dict:
 def _normalize_email(email: str) -> str:
     normalized = email.strip().lower()
     if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", normalized):
-        raise HTTPException(status_code=422, detail="Format email tidak valid.")
+        raise HTTPException(status_code=422, detail="Enter a valid email address.")
     return normalized
 
 
@@ -93,7 +93,7 @@ def register(payload: RegisterRequest):
     email = _normalize_email(payload.email)
     name = payload.name.strip()
     if not name:
-        raise HTTPException(status_code=422, detail="Nama wajib diisi.")
+        raise HTTPException(status_code=422, detail="Name is required.")
 
     password_hash = password_hasher.hash(payload.password)
     try:
@@ -106,11 +106,11 @@ def register(payload: RegisterRequest):
                 """),
                 {"name": name, "email": email, "password_hash": password_hash},
             ).mappings().one()
-        return {"message": "Registrasi berhasil.", "user": _public_user(row)}
+        return {"message": "Registration successful.", "user": _public_user(row)}
     except IntegrityError:
-        raise HTTPException(status_code=409, detail="Email sudah terdaftar.")
+        raise HTTPException(status_code=409, detail="This email address is already registered.")
     except SQLAlchemyError:
-        raise HTTPException(status_code=500, detail="Gagal menyimpan akun.")
+        raise HTTPException(status_code=500, detail="Could not save the account.")
 
 
 @router.post("/login")
@@ -126,10 +126,10 @@ def login(payload: LoginRequest):
                 {"email": email},
             ).mappings().first()
     except SQLAlchemyError:
-        raise HTTPException(status_code=503, detail="Database tidak dapat diakses.")
+        raise HTTPException(status_code=503, detail="The database is unavailable.")
 
     if row is None or not row["is_active"] or not password_hasher.verify(payload.password, row["password_hash"]):
-        raise HTTPException(status_code=401, detail="Email atau password salah.")
+        raise HTTPException(status_code=401, detail="Incorrect email address or password.")
 
     token, expires_in = _create_access_token(row["user_id"])
     return {
@@ -146,7 +146,7 @@ def get_current_user(
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=401,
-            detail="Login diperlukan.",
+            detail="Sign in to continue.",
             headers={"WWW-Authenticate": "Bearer"},
         )
     try:
@@ -161,7 +161,7 @@ def get_current_user(
     except (jwt.InvalidTokenError, KeyError, TypeError, ValueError):
         raise HTTPException(
             status_code=401,
-            detail="Token tidak valid atau sudah kedaluwarsa.",
+            detail="Your session is invalid or has expired. Please sign in again.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -175,10 +175,10 @@ def get_current_user(
                 {"user_id": user_id},
             ).mappings().first()
     except SQLAlchemyError:
-        raise HTTPException(status_code=503, detail="Database tidak dapat diakses.")
+        raise HTTPException(status_code=503, detail="The database is unavailable.")
 
     if row is None or not row["is_active"]:
-        raise HTTPException(status_code=401, detail="Akun tidak aktif atau tidak ditemukan.")
+        raise HTTPException(status_code=401, detail="The account is inactive or could not be found.")
     return _public_user(row)
 
 
@@ -190,7 +190,7 @@ def get_me(current_user: dict = Depends(get_current_user)):
 def require_roles(*allowed_roles: str):
     def dependency(current_user: dict = Depends(get_current_user)) -> dict:
         if current_user["role"] not in allowed_roles:
-            raise HTTPException(status_code=403, detail="Role tidak memiliki izin.")
+            raise HTTPException(status_code=403, detail="Your account does not have permission to access this resource.")
         return current_user
     return dependency
 
@@ -198,6 +198,6 @@ def require_roles(*allowed_roles: str):
 def require_cv_api_key(x_api_key: str | None = Header(default=None, alias="X-API-Key")) -> None:
     configured_key = os.getenv("CV_API_KEY", "")
     if not configured_key or configured_key.startswith("replace_"):
-        raise HTTPException(status_code=503, detail="CV_API_KEY belum dikonfigurasi di backend.")
+        raise HTTPException(status_code=503, detail="CV_API_KEY is missing from the backend configuration.")
     if x_api_key is None or not secrets.compare_digest(x_api_key, configured_key):
-        raise HTTPException(status_code=401, detail="API Key Computer Vision tidak valid.")
+        raise HTTPException(status_code=401, detail="The computer vision API key is invalid.")

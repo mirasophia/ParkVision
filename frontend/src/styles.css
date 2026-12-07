@@ -662,8 +662,6 @@ button:disabled { opacity: .6; cursor: wait; }
 .auth-illustration-block { align-self: stretch; border: 1px solid rgba(242,250,238,.45); border-radius: 9px; background: rgba(244,250,239,.92); padding: 9px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; box-shadow: 0 5px 15px rgba(17,53,30,.12); }
 .auth-illustration-block > span { min-height: 23px; display: grid; place-items: center; border: 1px solid #e8c7c5; border-radius: 4px; color: #b95858; background: #fff0ef; }
 .auth-illustration-block > .space-free { color: #398453; border-color: #c5e1c7; background: #e8f5e7; }
-.auth-illustration-road { position: absolute; z-index: 2; top: 0; bottom: 0; width: 14px; left: 33.4%; transform: translateX(-50%); border-left: 1px solid rgba(231,236,220,.45); border-right: 1px solid rgba(231,236,220,.45); background: repeating-linear-gradient(to bottom, transparent 0 12px, rgba(255,255,220,.72) 12px 21px, transparent 21px 31px), rgba(194,211,190,.9); }
-.auth-illustration-road.road-two { left: 66.6%; }
 .auth-illustration-label { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; color: rgba(245,251,240,.83); font-size: 8px; font-weight: 700; letter-spacing: 1px; }
 .auth-illustration-label i { width: 6px; height: 6px; border-radius: 50%; background: #b7e2a8; }
 .auth-illustration-label span { margin-left: auto; color: #d5e9ce; }
@@ -687,10 +685,6 @@ button:disabled { opacity: .6; cursor: wait; }
 .auth-password-toggle { display: grid; place-items: center; border: 0; padding: 4px; background: transparent; color: #89978a; }
 .auth-submit { width: 100%; min-height: 45px; margin-top: 5px; justify-content: center; font-size: 11px; }
 .auth-submit svg { margin-left: auto; }
-.auth-role-note { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px; border: 1px solid #dcebd8; border-radius: 8px; color: #458052; background: #f1f8ee; }
-.auth-role-note > span { display: flex; flex-direction: column; gap: 3px; }
-.auth-role-note strong { font-size: 10px; }
-.auth-role-note small { color: #7d8c78; font-size: 9px; line-height: 1.5; font-weight: 400; }
 .auth-alert { display: flex; align-items: flex-start; gap: 7px; padding: 10px 12px; border-radius: 7px; font-size: 10px; line-height: 1.5; margin: -7px 0 14px; }
 .auth-alert-error { color: #a84445; border: 1px solid #f1d7d5; background: #fff4f2; }
 .auth-alert-success { color: #39764a; border: 1px solid #d8ead5; background: #f1f8ef; }
@@ -716,13 +710,6 @@ button:disabled { opacity: .6; cursor: wait; }
 .role-chip { display: inline-flex; align-items: center; width: fit-content; padding: 4px 7px; border: 1px solid #dfe9db; border-radius: 5px; color: #4d8054; background: #f1f7ee; font-size: 8px; font-weight: 800; letter-spacing: .3px; }
 .role-chip-admin { color: #86672e; border-color: #eee2c7; background: #fbf6e9; }
 .role-chip-student { color: #4d8054; border-color: #dfe9db; background: #f1f7ee; }
-.sidebar-role-card { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px 9px; margin-bottom: 16px; border: 1px solid #dfe8d9; border-radius: 8px; background: rgba(255,255,255,.58); }
-.sidebar-role-icon { width: 27px; height: 27px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 7px; color: #4d8256; background: #e4f0df; }
-.sidebar-role-card > span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-.sidebar-role-card strong { color: #46664a; font-size: 9px; }
-.sidebar-role-card small { overflow: hidden; max-width: 145px; color: #8c9b88; font-size: 7.5px; text-overflow: ellipsis; white-space: nowrap; }
-.role-status-dot { width: 6px; height: 6px; margin-left: auto; border-radius: 50%; flex: 0 0 auto; background: #57a36b; }
-.role-status-admin { background: #c59b4c; }
 .access-policy-panel, .service-auth-panel { padding: 19px 20px; }
 .access-policy-panel > p, .service-auth-panel > p { margin: 13px 0 0; color: #7d897c; font-size: 10px; line-height: 1.65; }
 .access-role-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
@@ -777,9 +764,6 @@ button:disabled { opacity: .6; cursor: wait; }
 .role-welcome-copy strong { display: block; color: #385440; font-size: 11px; font-weight: 800; }
 .role-welcome-copy p { margin: 4px 0 0; color: #869385; font-size: 9.5px; line-height: 1.55; }
 .student-welcome-card { border-color: #e0eadb; background: linear-gradient(105deg, #f7fbf4, #fff); }
-.admin-welcome-card { border-color: #eee3cc; background: linear-gradient(105deg, #fcf9f0, #fff); }
-.admin-welcome-card .role-welcome-icon { color: #9a7838; background: #f7efd9; }
-.admin-welcome-card .role-welcome-copy strong { color: #705b32; }
 .admin-dashboard-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 .admin-quick-card {
   width: 100%;

@@ -1,22 +1,11 @@
-import { Activity, ArrowDownRight, ArrowUpRight, CalendarDays, ChartColumnIncreasing, Download } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowUpRight, CalendarDays } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar } from 'recharts';
 import { PageHeading, SectionTitle, StatCard } from '../components/Shared.jsx';
 
 export default function Statistics({ summary, statistics, isDemo }) {
-  const exportCsv = () => {
-    const lines = ['Time,Occupancy Rate', ...statistics.occupancyTrend.map((row) => `${row.label},${row.occupancyRate}`)];
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'parkvision-occupancy-trend.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className="page-stack">
-      <PageHeading eyebrow="PARKING INSIGHTS" title="Statistics" description="Understand parking occupancy over time and compare each area." action={<button className="button button-secondary" onClick={exportCsv}><Download size={15} /> Export trend</button>} />
+      <PageHeading eyebrow="PARKING INSIGHTS" title="Statistics" description="Understand parking occupancy over time and compare each area." />
       <div className="stat-grid stat-grid-three">
         <StatCard title="Current occupancy" value={`${summary.occupancyRate}%`} subtitle="Of all tracked spaces" icon={Activity} tone="green" />
         <StatCard title="Available spaces" value={summary.available} subtitle="Ready for incoming vehicles" icon={ArrowDownRight} tone="neutral" />

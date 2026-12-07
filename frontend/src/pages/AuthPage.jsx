@@ -92,8 +92,6 @@ export default function AuthPage({ onLogin, onRegister, isBusy = false, authMode
         </div>
 
         <div className="auth-illustration" aria-label="Illustration of three parking sections">
-          <div className="auth-illustration-road road-one"><span /><span /><span /></div>
-          <div className="auth-illustration-road road-two"><span /><span /><span /></div>
           {[0, 1, 2].map((section) => (
             <div className="auth-illustration-block" key={section}>
               {Array.from({ length: 10 }, (_, index) => (
@@ -144,10 +142,6 @@ export default function AuthPage({ onLogin, onRegister, isBusy = false, authMode
                 <span>Confirm password</span>
                 <div className="auth-input-wrap"><KeyRound size={17} /><input type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Re-enter your password" required minLength={8} /></div>
               </label>
-            )}
-
-            {mode === 'register' && (
-              <div className="auth-role-note"><ShieldCheck size={16} /><span><strong>Student role</strong><small>Public registration always creates a Student account. Admin accounts are assigned by the system manager.</small></span></div>
             )}
 
             <button className="button button-primary auth-submit" type="submit" disabled={isBusy}>
