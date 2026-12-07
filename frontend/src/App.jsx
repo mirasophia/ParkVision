@@ -29,7 +29,6 @@ import {
 import {
   mockPopularTimes,
   mockProfile,
-  mockRecentActivity,
   mockSlots,
   mockStatistics,
   mockSummary,
@@ -72,12 +71,21 @@ export default function App() {
   const [statistics, setStatistics] = useState(mockStatistics);
   const [popularTimes, setPopularTimes] = useState(mockPopularTimes);
   const [profile, setProfile] = useState(() => profileFromSession(getAuthSession()));
-  const [activity, setActivity] = useState(mockRecentActivity);
+  const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [apiWarning, setApiWarning] = useState('');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [lastSeenActivityId, setLastSeenActivityId] = useState(null);
+  const latestActivityId = activity[0]?.id;
+  const hasUnreadNotifications = !notificationsOpen && latestActivityId != null && latestActivityId !== lastSeenActivityId;
+
+  useEffect(() => {
+    if (notificationsOpen && latestActivityId != null) {
+      setLastSeenActivityId(latestActivityId);
+    }
+  }, [notificationsOpen, latestActivityId]);
   const [toast, setToast] = useState('');
 
   const loadData = useCallback(async () => {
@@ -151,6 +159,8 @@ export default function App() {
     setActivePage('dashboard');
     setSelectedSlot(null);
     setNotificationsOpen(false);
+    setLastSeenActivityId(null);
+    setActivity([]);
     setProfile(mockProfile);
     showToast('You have signed out of ParkVision.');
   };
@@ -225,8 +235,8 @@ export default function App() {
           </div>
           <div className="topbar-actions">
             <div className="notification-wrap">
-              <button className={`icon-button notification-button ${notificationsOpen ? 'icon-button-selected' : ''}`} aria-label="Notifications" onClick={() => setNotificationsOpen((value) => !value)}><Bell size={18} /><i /></button>
-              {notificationsOpen && <div className="notification-popover"><div className="notification-popover-head"><strong>Notifications</strong><span>Sample</span></div>{activity.slice(0, 3).map((item) => <div className="notification-item" key={item.id}><span className={`notification-dot ${item.status === 'Available' ? 'green-dot' : 'red-dot'}`} /><div><strong>{item.slotId}</strong><p>{item.label}</p><small>{item.time}</small></div></div>)}<button className="notification-footer" onClick={() => { setNotificationsOpen(false); navigate('statistics'); }}>View activity summary <ChevronDown size={14} /></button></div>}
+              <button className={`icon-button notification-button ${notificationsOpen ? 'icon-button-selected' : ''}`} aria-label={hasUnreadNotifications ? "Notifications, unread updates" : "Notifications"} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((value) => !value)}><Bell size={18} />{hasUnreadNotifications && <i aria-hidden="true" />}</button>
+              {notificationsOpen && <div className="notification-popover"><div className="notification-popover-head"><strong>Notifications</strong></div>{activity.slice(0, 3).map((item) => <div className="notification-item" key={item.id}><span className={`notification-dot ${item.status === 'Available' ? 'green-dot' : 'red-dot'}`} /><div><strong>{item.slotId}</strong><p>{item.label}</p><small>{item.time}</small></div></div>)}<button className="notification-footer" onClick={() => { setNotificationsOpen(false); navigate('statistics'); }}>View activity summary <ChevronDown size={14} /></button></div>}
             </div>
             <div className="topbar-profile">
               <span className="avatar-small" aria-hidden="true">{profile.initials || 'PV'}</span>
